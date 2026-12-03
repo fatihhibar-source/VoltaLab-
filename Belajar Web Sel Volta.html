@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volta Lab — Simulasi Sel Daniell</title>
+<style>
+:root{
+  --paper:#f4f3ee;--surface:#fffefa;--ink:#202b32;--muted:#66747a;--line:#d9dfdc;
+  --teal:#176b68;--teal-soft:#e3f0ed;--copper:#b96d42;--copper-soft:#f5e8df;
+  --blue:#537d9b;--gold:#bd9144;--shadow:0 8px 24px rgba(33,48,51,.06)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{height:68px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(4vw,22px);position:sticky;top:0;z-index:10}
+.brand{font-family:Georgia,serif;font-size:22px;letter-spacing:.2px;font-weight:700}.brand span{color:var(--teal)}
+.brand small{font:10px system-ui;letter-spacing:1.6px;color:var(--muted);display:block;margin-top:1px}
+nav{display:flex;gap:25px}nav a{font-size:12px;color:var(--muted);text-decoration:none}nav a:hover{color:var(--teal)}
+.header-note{font-size:11px;color:var(--muted)}
+.hero{padding:45px max(4vw,22px) 30px;max-width:1450px;margin:auto;display:flex;justify-content:space-between;align-items:end;gap:24px}
+.kicker{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--teal);font-weight:750}
+h1{font:clamp(32px,4vw,48px)/1.08 Georgia,serif;letter-spacing:-1.1px;margin:12px 0 12px}
+.hero p{max-width:680px;color:var(--muted);line-height:1.7;font-size:14px;margin:0}
+.hero-meta{font-size:11px;color:var(--muted);border-left:2px solid var(--teal);padding:7px 0 7px 13px;line-height:1.6;min-width:180px}
+main{max-width:1450px;margin:auto;padding:0 max(4vw,22px) 45px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.8fr);gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}
+.card-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card-head h2{font-size:12px;letter-spacing:.9px;margin:0;font-weight:800}
+.card-head small{font-size:10px;color:var(--muted)}
+.pill{border-radius:30px;background:var(--teal-soft);color:var(--teal);padding:6px 10px;font-size:10px;font-weight:700;white-space:nowrap}
+.visual-wrap{padding:10px 15px 0}
+svg{width:100%;height:auto;display:block}
+.bkr{fill:#eaf2f3;fill-opacity:.24;stroke:#78939a;stroke-width:2.4}
+.solutionZn{fill:#7daec8;fill-opacity:.42}.solutionCu{fill:#55a6a0;fill-opacity:.38}
+.glass-shine{stroke:white;stroke-width:4;opacity:.72;fill:none;stroke-linecap:round}
+.zinc{fill:url(#zincGrad);stroke:#7c8b92;stroke-width:1.4}
+.copper{fill:url(#cuGrad);stroke:#945331;stroke-width:1.4}
+.wire{stroke:#3b464b;stroke-width:3.2;fill:none}
+.bridge{stroke:#a7b8b0;stroke-width:13;fill:none;stroke-linecap:round}
+.bridge-inner{stroke:#dce9e3;stroke-width:7;fill:none;stroke-linecap:round}
+.e-flow{stroke:#bd9144;stroke-width:2.3;stroke-dasharray:5 7;fill:none;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.svg-label{font:12px system-ui;fill:#52636a}.svg-small{font:10px system-ui;fill:#65757b}
+.svg-metal{font:700 12px system-ui;fill:#26343a}
+.voltmeter-box{fill:#26383d;stroke:#51676a;stroke-width:1.5}
+.voltmeter-text{font:700 22px ui-monospace,monospace;fill:#bce6cf}
+.bead{fill:#b18cbb}.bead2{fill:#6b9fb2}
+.figure-caption{padding:8px 20px 16px;font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:12px}
+.controls{border-top:1px solid var(--line);padding:17px 20px 20px;display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.field label{display:flex;justify-content:space-between;gap:10px;font-size:11px;font-weight:650;margin-bottom:8px}
+.field label span{color:var(--teal);font-variant-numeric:tabular-nums}
+select{width:100%;background:#fff;border:1px solid #cbd5d1;border-radius:7px;padding:9px;color:var(--ink);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;background:#f3f5f1;border-radius:8px;padding:10px 12px}
+input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
+.actions{display:flex;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid #bdcbc5;background:#fff;color:var(--ink);padding:9px 12px;border-radius:7px;font-size:11px;font-weight:700}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:white}
+.btn.primary:hover{background:#105956}
+.side-stack{display:grid;gap:18px;align-content:start}
+.meter-body{padding:19px 20px}
+.meter-label{font-size:10px;letter-spacing:1.2px;color:var(--muted);font-weight:750}
+.meter-reading{font:42px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--teal);margin:5px 0 2px;font-weight:650}
+.meter-reading small{font:14px system-ui;color:var(--muted)}
+.meter-note{font-size:10px;color:var(--muted);line-height:1.5}
+.data-list{margin-top:16px;border-top:1px solid var(--line)}
+.data-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf0ed;font-size:11px}
+.data-row span{color:var(--muted)}.data-row strong{font-variant-numeric:tabular-nums}
+.explain{padding:17px 20px;font-size:12px;line-height:1.65;color:#526168}
+.reaction{display:grid;grid-template-columns:75px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #edf0ed;align-items:start}
+.reaction:last-child{border:0}.reaction b{font-size:10px;letter-spacing:.5px}
+.reaction p{margin:0;font-family:Georgia,serif;color:#26343a;font-size:14px}
+.anode{color:var(--copper)}.cathode{color:var(--teal)}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.prose{padding:18px 20px;color:#526168;font-size:12px;line-height:1.75}
+.formula{font:17px Georgia,serif;text-align:center;background:#f2f5f2;border:1px solid var(--line);border-radius:8px;padding:13px;color:#26383d;margin:12px 0}
+.chart-wrap{padding:15px 18px 18px}.chart-wrap canvas{width:100%;height:230px;display:block}
+.quiz{padding:18px 20px}.question{font-size:13px;font-weight:750;line-height:1.5}.options{display:grid;gap:7px;margin:13px 0}.options button{text-align:left;font-size:11px}.feedback{font-size:11px;line-height:1.5;min-height:32px;color:var(--teal)}
+.footer{text-align:center;padding:25px;color:#7b8989;font-size:10px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.side-stack{grid-template-columns:1fr 1fr}.bottom-grid{grid-template-columns:1fr}}
+@media(max-width:650px){header{height:60px}nav{display:none}.header-note{display:none}.hero{padding-top:30px;display:block}.hero-meta{margin-top:20px}.controls{grid-template-columns:1fr}.side-stack{grid-template-columns:1fr}.figure-caption{display:block}.figure-caption span{display:block;margin-top:4px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Volta <span>Lab</span><small>VIRTUAL ELECTROCHEMISTRY LABORATORY</small></div>
+  <nav><a href="#simulasi">Simulasi</a><a href="#teori">Dasar teori</a><a href="#analisis">Analisis</a><a href="#kuis">Uji pemahaman</a></nav>
+  <div class="header-note">Modul pembelajaran · Kimia</div>
+</header>
+<section class="hero">
+  <div><div class="kicker">Praktikum virtual · Sel elektrokimia</div><h1>Memahami cara kerja<br>sel Volta.</h1><p>Amati perubahan kimia yang menghasilkan energi listrik. Atur konsentrasi larutan, pilih elektrolit jembatan garam, lalu bandingkan potensial sel berdasarkan persamaan Nernst.</p></div>
+  <div class="hero-meta">MODUL 01<br><b>Sel Daniell · Zn / Cu</b><br>Simulasi konseptual dan perhitungan teoritis</div>
+</section>
+<main>
+<div class="layout">
+<section class="card" id="simulasi">
+  <div class="card-head"><div><h2>RANGKAIAN SEL DANIELL</h2><small>Skema dua kompartemen elektrolit</small></div><span class="pill" id="statePill">Rangkaian terhubung</span></div>
+  <div class="visual-wrap">
+  <svg viewBox="0 0 760 390" aria-label="Ilustrasi sel Daniell dengan dua gelas kimia">
+  <defs>
+    <linearGradient id="zincGrad" x1="0" x2="1"><stop stop-color="#7e8d96"/><stop offset=".45" stop-color="#e0e7e9"/><stop offset="1" stop-color="#87979e"/></linearGradient>
+    <linearGradient id="cuGrad" x1="0" x2="1"><stop stop-color="#94512f"/><stop offset=".48" stop-color="#e3a078"/><stop offset="1" stop-color="#a85e38"/></linearGradient>
+    <linearGradient id="glass" x1="0" x2="1"><stop stop-color="#dcebef" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#dcebef" stop-opacity=".08"/></linearGradient>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#bd9144"/></marker>
+  </defs>
+  <!-- meter and external circuit -->
+  <path class="wire" d="M178 125 V65 H322 M438 65 H582 V125"/>
+  <rect class="voltmeter-box" x="322" y="39" width="116" height="52" rx="7"/>
+  <text class="voltmeter-text" id="svgV" x="380" y="72" text-anchor="middle">1.100 V</text>
+  <text class="svg-small" x="380" y="26" text-anchor="middle" style="letter-spacing:1px">VOLTMETER</text>
+  <path class="e-flow" d="M205 65 H305" marker-end="url(#arr)"/>
+  <text class="svg-small" x="255" y="53" text-anchor="middle">aliran elektron</text>
+  <!-- salt bridge -->
+  <path id="bridgeOuter" class="bridge" d="M178 176 V145 Q178 124 202 124 H558 Q582 124 582 145 V176"/>
+  <path id="bridgeInner" class="bridge-inner" d="M178 176 V145 Q178 124 202 124 H558 Q582 124 582 145 V176"/>
+  <text class="svg-small" id="bridgeText" x="380" y="112" text-anchor="middle">JEMBATAN GARAM · KNO₃</text>
+  <g id="ionDots"><circle class="bead" r="4"><animateMotion dur="3.4s" repeatCount="indefinite" path="M250 124 H380 H510"/></circle><circle class="bead2" r="4"><animateMotion dur="3.4s" begin="1s" repeatCount="indefinite" path="M510 136 H380 H250"/></circle></g>
+  <!-- left beaker -->
+  <path class="bkr" d="M85 156 L100 330 Q178 350 256 330 L271 156"/>
+  <path class="solutionZn" d="M94 230 Q178 242 262 230 L253 325 Q178 344 108 325Z"/>
+  <path class="glass-shine" d="M101 169 L113 310 M254 171 L246 308"/>
+  <path class="zinc" d="M162 105 H194 V295 Q178 302 162 295Z"/>
+  <text class="svg-metal" x="178" y="127" text-anchor="middle">Zn</text>
+  <text class="svg-label" x="178" y="218" text-anchor="middle">ZnSO₄ (aq)</text>
+  <text class="svg-small" x="130" y="278">Zn²⁺</text><text class="svg-small" x="203" y="302">SO₄²⁻</text>
+  <!-- right beaker -->
+  <path class="bkr" d="M489 156 L504 330 Q582 350 660 330 L675 156"/>
+  <path class="solutionCu" d="M498 230 Q582 242 666 230 L657 325 Q582 344 512 325Z"/>
+  <path class="glass-shine" d="M505 169 L517 310 M658 171 L650 308"/>
+  <path class="copper" d="M566 105 H598 V295 Q582 302 566 295Z"/>
+  <text class="svg-metal" x="582" y="127" text-anchor="middle" fill="#fff">Cu</text>
+  <text class="svg-label" x="582" y="218" text-anchor="middle">CuSO₄ (aq)</text>
+  <text class="svg-small" x="530" y="278">Cu²⁺</text><text class="svg-small" x="608" y="302">SO₄²⁻</text>
+  <text class="svg-label" x="178" y="369" text-anchor="middle">ANODA (−)</text>
+  <text class="svg-small" x="178" y="383" text-anchor="middle">oksidasi · seng</text>
+  <text class="svg-label" x="582" y="369" text-anchor="middle">KATODA (+)</text>
+  <text class="svg-small" x="582" y="383" text-anchor="middle">reduksi · tembaga</text>
+  </svg>
+  </div>
+  <div class="figure-caption"><span>Skema konseptual sel Daniell, bukan model ukuran sebenarnya.</span><span>Elektron bergerak dari Zn menuju Cu melalui kabel luar.</span></div>
+  <div class="card-head"><div><h2>PENGATURAN EKSPERIMEN</h2><small>Perubahan parameter memperbarui perhitungan</small></div></div>
+  <div class="controls">
+    <div class="field"><label for="salt">Elektrolit jembatan garam</label><select id="salt"><option value="KNO3">KNO₃ · Kalium nitrat</option><option value="NaNO3">NaNO₃ · Natrium nitrat</option><option value="KCl">KCl · Kalium klorida</option><option value="NaCl">NaCl · Natrium klorida</option></select></div>
+    <div class="field"><label for="bridge">Kondisi jembatan garam</label><select id="bridge"><option value="connected">Terhubung</option><option value="disconnected">Dilepas</option></select></div>
+    <div class="field"><label for="zn">Konsentrasi ZnSO₄ <span id="znOut">1,00 M</span></label><input id="zn" type="range" min=".01" max="2" step=".01" value="1"></div>
+    <div class="field"><label for="cu">Konsentrasi CuSO₄ <span id="cuOut">1,00 M</span></label><input id="cu" type="range" min=".01" max="2" step=".01" value="1"></div>
+    <div class="field"><label for="temp">Suhu <span id="tempOut">25 °C</span></label><input id="temp" type="range" min="0" max="80" step="1" value="25"></div>
+    <div class="field"><label for="load">Kondisi pengukuran</label><select id="load"><option value="open">Rangkaian terbuka · potensial kesetimbangan</option><option value="loaded">Berbeban · ilustrasi tegangan terminal</option></select></div>
+    <div class="toggle-row"><span>Animasi perpindahan ion</span><input type="checkbox" id="animate" checked></div>
+    <div class="actions"><button class="btn primary" id="reset">Kembalikan kondisi awal</button><button class="btn" id="pause">Jeda animasi</button></div>
+  </div>
+</section>
+<aside class="side-stack">
+  <section class="card">
+    <div class="card-head"><div><h2>PENGUKURAN POTENSIAL</h2><small>Hasil model perhitungan</small></div><span class="pill">NERNST</span></div>
+    <div class="meter-body">
+      <div class="meter-label">POTENSIAL SEL</div><div class="meter-reading"><span id="voltage">1,100</span><small> V</small></div>
+      <div class="meter-note" id="meterNote">Potensial kesetimbangan ideal pada kondisi yang dipilih.</div>
+      <div class="data-list">
+        <div class="data-row"><span>Potensial standar, E°</span><strong>+1,100 V</strong></div>
+        <div class="data-row"><span>Quotient reaksi, Q</span><strong id="q">1,000</strong></div>
+        <div class="data-row"><span>Suhu absolut</span><strong id="kelvin">298,15 K</strong></div>
+        <div class="data-row"><span>Status rangkaian ionik</span><strong id="circuit">Terhubung</strong></div>
+        <div class="data-row"><span>Tegangan terminal model</span><strong id="terminal">1,100 V</strong></div>
+      </div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>REAKSI ELEKTROKIMIA</h2><small>Reaksi pada masing-masing elektroda</small></div></div>
+    <div class="explain">
+      <div class="reaction"><b class="anode">ANODA</b><p>Zn(s) → Zn²⁺(aq) + 2e⁻</p></div>
+      <div class="reaction"><b class="cathode">KATODA</b><p>Cu²⁺(aq) + 2e⁻ → Cu(s)</p></div>
+      <div class="reaction"><b>REAKSI TOTAL</b><p>Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)</p></div>
+      <p style="margin:13px 0 0">Anion dari jembatan garam bermigrasi ke kompartemen anoda. Kation bermigrasi ke kompartemen katoda untuk membantu mempertahankan kenetralan muatan.</p>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>CATATAN EKSPERIMEN</h2></div></div>
+    <div class="explain" id="saltNote">KNO₃ sering digunakan sebagai elektrolit jembatan garam karena ion K⁺ dan NO₃⁻ umumnya tidak bereaksi dengan ion utama pada sel Daniell.</div>
+  </section>
+</aside>
+</div>
+<div class="bottom-grid">
+<section class="card" id="analisis">
+  <div class="card-head"><div><h2>ANALISIS KONSENTRASI</h2><small>Pengaruh konsentrasi CuSO₄ terhadap potensial sel</small></div></div>
+  <div class="chart-wrap"><canvas id="chart" width="760" height="270"></canvas><div class="figure-caption" style="padding:0">ZnSO₄ dan suhu dipertahankan pada nilai pengaturan saat ini.</div></div>
+</section>
+<section class="card" id="teori">
+  <div class="card-head"><div><h2>DASAR TEORI</h2><small>Persamaan Nernst</small></div></div>
+  <div class="prose">
+    Sel Volta mengubah energi kimia dari reaksi redoks spontan menjadi energi listrik. Pada sel Daniell, seng mengalami oksidasi di anoda, sedangkan ion tembaga mengalami reduksi di katoda.
+    <div class="formula">E = E° − (RT / nF) ln Q</div>
+    Untuk reaksi sel Daniell, Q = [Zn²⁺]/[Cu²⁺], n = 2, R = 8,314 J mol⁻¹ K⁻¹, dan F = 96485 C mol⁻¹. Potensial standar sel adalah 1,10 V.
+    <p><b>Catatan model:</b> Nilai Nernst adalah potensial kesetimbangan ideal. Saat jembatan garam dilepas, rangkaian ionik tidak lagi dapat mempertahankan arus berkelanjutan; nilai Nernst tidak otomatis menjadi nol. Tegangan terminal berbeban memerlukan model hambatan internal, yang di sini ditampilkan sebagai ilustrasi sederhana.</p>
+  </div>
+</section>
+<section class="card" id="kuis">
+  <div class="card-head"><div><h2>UJI PEMAHAMAN</h2><small>Pertanyaan singkat tentang sel Daniell</small></div></div>
+  <div class="quiz"><div class="question" id="question">Pada sel Daniell, elektroda manakah yang mengalami oksidasi?</div><div class="options" id="options"></div><div class="feedback" id="feedback" aria-live="polite"></div><button class="btn primary" id="next">Pertanyaan berikutnya</button><div class="figure-caption" style="padding:12px 0 0" id="score">Skor: 0 dari 0 jawaban</div></div>
+</section>
+<section class="card">
+  <div class="card-head"><div><h2>PETUNJUK PRAKTIKUM</h2><small>Langkah penggunaan simulasi</small></div></div>
+  <div class="prose"><ol style="padding-left:18px;margin:0"><li>Pilih jenis elektrolit jembatan garam.</li><li>Atur konsentrasi ZnSO₄ dan CuSO₄.</li><li>Ubah suhu larutan untuk melihat pengaruhnya.</li><li>Lepas jembatan garam dan amati perubahan status rangkaian.</li><li>Bandingkan nilai potensial dan bentuk grafik.</li></ol><p style="color:#8b6c35;margin-bottom:0">Gunakan hasil simulasi sebagai bahan belajar, bukan sebagai pengganti pengukuran praktikum.</p></div>
+</section>
+</div>
+</main>
+<footer class="footer">VOLTA LAB · Media pembelajaran elektrokimia · Sel Daniell Zn–Cu</footer>
+<script>
+const el=id=>document.getElementById(id);
+const R=8.314462618,F=96485.33212,E0=1.10;
+const fmt=(n,d=3)=>n.toFixed(d).replace(".",",");
+function calculate(){
+ const zn=Number(el("zn").value),cu=Number(el("cu").value),T=Number(el("temp").value)+273.15;
+ const Q=zn/cu,E=E0-(R*T/(2*F))*Math.log(Q);
+ // Educational loaded-voltage approximation only; not a measured or validated physical model.
+ const salt=el("salt").value,connected=el("bridge").value==="connected";
+ const saltFactor={KNO3:1,NaNO3:1.08,KCl:1.18,NaCl:1.22}[salt];
+ const internalR=connected?18*saltFactor:Infinity;
+ const illustrativeCurrent=connected?0.002:0;
+ const terminal=connected&&el("load").value==="loaded"?E-illustrativeCurrent*internalR:E;
+ return {zn,cu,T,Q,E,terminal,connected,salt,internalR};
+}
+function drawChart(d){
+ const c=el("chart"),ctx=c.getContext("2d"),w=c.width,h=c.height,p={l:58,r:20,t:18,b:43};
+ ctx.clearRect(0,0,w,h);
+ const data=[];for(let i=1;i<=25;i++){let cu=.01+i*(1.99/25);data.push({x:cu,y:E0-(R*d.T/(2*F))*Math.log(d.zn/cu)})}
+ const min=Math.min(...data.map(x=>x.y))-.015,max=Math.max(...data.map(x=>x.y))+.015;
+ ctx.font="12px system-ui";ctx.fillStyle="#68777b";ctx.strokeStyle="#e1e6e2";ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){let y=p.t+i*(h-p.t-p.b)/4;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();ctx.fillText(fmt(max-(max-min)*i/4,3),5,y+4)}
+ for(let i=0;i<=4;i++){let x=p.l+i*(w-p.l-p.r)/4;ctx.fillText((i*.5).toFixed(1).replace(".",","),x-8,h-17)}
+ ctx.beginPath();data.forEach((v,i)=>{let x=p.l+(v.x/2)*(w-p.l-p.r),y=p.t+(max-v.y)/(max-min)*(h-p.t-p.b);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+ ctx.strokeStyle="#176b68";ctx.lineWidth=3;ctx.stroke();
+ const x=p.l+(d.cu/2)*(w-p.l-p.r),y=p.t+(max-d.E)/(max-min)*(h-p.t-p.b);
+ ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle="#b96d42";ctx.fill();
+ ctx.fillStyle="#68777b";ctx.fillText("Konsentrasi CuSO₄ (M)",w/2-70,h-2);
+ ctx.save();ctx.translate(15,h/2+30);ctx.rotate(-Math.PI/2);ctx.fillText("Potensial sel (V)",0,0);ctx.restore();
+}
+function update(){
+ const d=calculate(),connected=d.connected;
+ el("znOut").textContent=fmt(d.zn,2)+" M";el("cuOut").textContent=fmt(d.cu,2)+" M";el("tempOut").textContent=(d.T-273.15).toFixed(0)+" °C";
+ el("voltage").textContent=fmt(d.E);el("svgV").textContent=fmt(d.E)+" V";el("q").textContent=fmt(d.Q);el("kelvin").textContent=fmt(d.T,2)+" K";
+ el("circuit").textContent=connected?"Terhubung":"Terputus";el("circuit").style.color=connected?"#176b68":"#b96d42";
+ el("terminal").textContent=fmt(d.terminal)+" V";
+ el("meterNote").textContent=el("load").value==="loaded"&&connected?"Tegangan terminal ilustratif dengan asumsi arus dan hambatan internal sederhana.":"Potensial kesetimbangan ideal menurut persamaan Nernst.";
+ el("statePill").textContent=connected?"Rangkaian terhubung":"Jembatan garam dilepas";
+ el("statePill").style.background=connected?"#e3f0ed":"#f5e8df";el("statePill").style.color=connected?"#176b68":"#a45c36";
+ el("bridgeOuter").style.opacity=connected?"1":".12";el("bridgeInner").style.opacity=connected?"1":".12";el("ionDots").style.opacity=connected&&el("animate").checked?"1":"0";
+ el("bridgeText").textContent=connected?"JEMBATAN GARAM · "+d.salt:"JEMBATAN GARAM DILEPAS";
+ const notes={
+ KNO3:"KNO₃ sering digunakan sebagai elektrolit jembatan garam karena ion K⁺ dan NO₃⁻ umumnya tidak bereaksi dengan ion utama pada sel Daniell.",
+ NaNO3:"NaNO₃ dapat menjadi pilihan elektrolit pendukung. Ion Na⁺ dan NO₃⁻ umumnya tidak ikut dalam reaksi redoks utama.",
+ KCl:"KCl dapat digunakan pada sejumlah sistem, tetapi kesesuaiannya perlu diperiksa. Ion Cl⁻ dapat membentuk endapan CuCl₂? Tidak; CuCl₂ larut, namun kompleksasi Cu(II) dapat terjadi. Untuk demonstrasi Daniell, KNO₃ lebih disarankan.",
+ NaCl:"NaCl bukan pilihan netral universal. Ion klorida dapat berinteraksi dengan spesies logam dan memengaruhi hasil pengukuran."
+ };
+ el("saltNote").textContent=notes[d.salt]+(connected?"":" Jembatan garam sedang dilepas sehingga arus ionik berkelanjutan terhenti.");
+ drawChart(d);
+}
+["zn","cu","temp","salt","bridge","load","animate"].forEach(id=>el(id).addEventListener("input",update));
+el("reset").onclick=()=>{el("zn").value=1;el("cu").value=1;el("temp").value=25;el("salt").value="KNO3";el("bridge").value="connected";el("load").value="open";el("animate").checked=true;update()};
+el("pause").onclick=()=>{let svg=el("ionDots");if(svg.style.opacity==="0"){el("animate").checked=true;svg.style.opacity="1";el("pause").textContent="Jeda animasi"}else{el("animate").checked=false;svg.style.opacity="0";el("pause").textContent="Lanjutkan animasi"}};
+const questions=[
+{q:"Pada sel Daniell, elektroda manakah yang mengalami oksidasi?",a:["Tembaga (Cu)","Seng (Zn)","Keduanya"],correct:1,why:"Seng merupakan anoda dan melepaskan elektron menjadi Zn²⁺."},
+{q:"Ke arah mana elektron mengalir melalui kabel luar?",a:["Dari Zn menuju Cu","Dari Cu menuju Zn","Melalui larutan jembatan garam"],correct:0,why:"Elektron mengalir dari anoda seng menuju katoda tembaga melalui kabel luar."},
+{q:"Apa fungsi utama jembatan garam?",a:["Menghasilkan elektron","Menjaga kenetralan muatan","Menaikkan suhu larutan"],correct:1,why:"Migrasi ion pada jembatan garam menjaga kenetralan muatan di kedua kompartemen."},
+{q:"Reaksi reduksi berlangsung di bagian...",a:["Anoda","Katoda","Kabel penghubung"],correct:1,why:"Katoda adalah tempat terjadinya reduksi; Cu²⁺ menerima elektron menjadi Cu."},
+{q:"Berapakah potensial standar sel Daniell?",a:["0,34 V","0,76 V","1,10 V"],correct:2,why:"E°sel = E°katoda − E°anoda = 0,34 − (−0,76) = 1,10 V."}
+];
+let qi=0,score=0,total=0,answered=false;
+function renderQuestion(){let q=questions[qi];el("question").textContent=q.q;el("options").innerHTML="";q.a.forEach((a,i)=>{let b=document.createElement("button");b.className="btn";b.textContent=String.fromCharCode(65+i)+". "+a;b.onclick=()=>answer(i);el("options").appendChild(b)});el("feedback").textContent="";el("next").disabled=true;answered=false}
+function answer(i){if(answered)return;answered=true;let q=questions[qi],ok=i===q.correct;total++;if(ok)score++;el("feedback").textContent=(ok?"Benar. ":"Belum tepat. ")+q.why;el("feedback").style.color=ok?"#176b68":"#a45c36";[...el("options").children].forEach((b,j)=>{b.disabled=true;if(j===q.correct)b.style.borderColor="#176b68"});el("score").textContent=`Skor: ${score} dari ${total} jawaban`;el("next").disabled=false}
+el("next").onclick=()=>{qi=(qi+1)%questions.length;renderQuestion()};
+update();renderQuestion();
+</script>
+</body>
+</html>
